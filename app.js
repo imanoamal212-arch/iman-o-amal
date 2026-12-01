@@ -14,6 +14,7 @@ const total = () => CATS.reduce((n, c) => n + lessonsOf(c.id).length, 0);
 /* ---------- Header / Footer ---------- */
 const NAV = [
   ["index.html", "Home", "ہوم"],
+  ["lessons.html#all", "All Lessons", "تمام دروس"],
   ["lessons.html#g:tafseer", "Tafseer", "تفسیر القرآن"],
   ["lessons.html#g:seerah", "Seerah", "سیرت"],
   ["lessons.html#g:topics", "Topics", "مختلف موضوعات"],
@@ -82,7 +83,7 @@ function render() {
   const cat = k === "c" && CATS.find(c => c.id === id);
   const grp = GROUPS.find(g => g.id === (k === "g" ? id : cat && cat.g));
   let h = "", list = [];
-  const crumbs = [`<a href="lessons.html">${L("All Lessons", "تمام دروس")}</a>`];
+  const crumbs = [`<a href="#all">${L("All Lessons", "تمام دروس")}</a>`];
   if (grp) crumbs.push(`<a href="#g:${grp.id}">${esc(T(grp.t))}</a>`);
   $("#title").textContent = cat ? T(cat.t) : grp ? T(grp.t) : L("Lessons", "دروس");
   $("#crumbs").innerHTML = crumbs.join(" ‹ ".replace("‹", lang === "ur" ? "›" : "‹"));
