@@ -5,6 +5,10 @@ const T = o => (typeof o === "string" ? o : o[lang] || o.en);
 const L = (en, ur) => (lang === "ur" ? ur : en);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lessonsOf = id => (LESSONS[id] || []).map(([t, a, y], i) => ({ t, a, y, i, cat: id }));
+const nL = n => n + " " + (n === 1 ? L("lesson", "درس") : L("lessons", "دروس"));
+const nS = n => n + " " + (n === 1 ? L("series", "سلسلہ") : L("series", "سلسلے"));
+const seriesOf = cs => cs.filter(c => lessonsOf(c.id).length).length;
+const lessonsIn = cs => cs.reduce((n, c) => n + lessonsOf(c.id).length, 0);
 const total = () => CATS.reduce((n, c) => n + lessonsOf(c.id).length, 0);
 
 /* ---------- Header / Footer ---------- */
@@ -40,12 +44,12 @@ function applyLang() {
 
 /* ---------- Home ---------- */
 function renderHome() {
-  $("#stat").innerHTML = `<b>${total()}</b> ${L("lessons", "دروس")} · <b>${CATS.length}</b> ${L("series", "سلسلے")}`;
+  $("#stat").innerHTML = `<b>${seriesOf(CATS)}</b> ${L("series", "سلسلے")} · <b>${total()}</b> ${L("lessons", "دروس")}`;
   $("#groups").innerHTML = GROUPS.map(g => {
     const cs = CATS.filter(c => c.g === g.id);
     return `<a class="gcard" href="lessons.html#g:${g.id}"><span class="ic">${g.icon}</span>
       <h3>${esc(T(g.t))}</h3><p>${esc(T(g.d))}</p>
-      <small>${cs.reduce((n, c) => n + lessonsOf(c.id).length, 0)} ${L("lessons", "دروس")}</small></a>`;
+      <small>${nS(seriesOf(cs))} · ${nL(lessonsIn(cs))}</small></a>`;
   }).join("");
   const c = SITE.contact, links = [];
   [].concat(c.youtube || []).forEach(u => links.push(`<a class="btn b-yt" href="${u}" target="_blank" rel="noopener">▶ ${L("YouTube Channel", "یوٹیوب چینل")}</a>`));
@@ -62,7 +66,7 @@ const audio = () => $("#audio");
 function catCard(c) {
   const n = lessonsOf(c.id).length;
   return `<a class="card" href="#c:${c.id}"><span class="ic">${c.icon}</span><div><h3>${esc(T(c.t))}</h3>
-    <small>${n ? n + " " + L("lessons", "دروس") : L("Coming soon", "جلد آرہا ہے")}</small></div></a>`;
+    <small>${n ? nL(n) : L("Coming soon", "جلد آرہا ہے")}</small></div></a>`;
 }
 function row(l, showCat) {
   const c = CATS.find(x => x.id === l.cat), id = l.cat + "-" + l.i;
